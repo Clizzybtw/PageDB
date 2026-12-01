@@ -1,0 +1,68 @@
+#include <iostream>
+#include <fstream>
+#include <cstdint>
+#include <cstring>
+#include <type_traits>
+
+struct Row{
+    uint32_t id;
+    char name[32];
+    char email[64];
+};
+
+static_assert(std::is_trivially_copyable_v<Row>);
+
+Row makeRow(uint32_t id, const char* name, const char* email){
+    Row r{};
+    r.id = id;
+    strncpy(r.name, name, sizeof(r.name)-1);
+    strncpy(r.email, email, sizeof(r.email)-1);
+    return r;
+}
+
+void appendRow(const Row& r){
+    const char* bytes = reinterpret_cast<const char*>(&r);
+    std::ofstream out("users.db", std::ios::binary | std::ios::app);
+    out.write(bytes, sizeof(r));
+}
+
+void printAll(){
+    std::ifstream in("users.db", std::ios::binary);
+    Row r{};
+    while(in.read(reinterpret_cast<char*>(&r), sizeof(Row))){
+        std::cout << r.id << "|" << r.name << "|" << r.email << "\n";
+    }
+}
+
+Row readRow(int n){
+    std::ifstream in("users.db", std::ios::binary);
+    Row r{};
+    in.seekg(n*sizeof(Row));
+    if(!in.read(reinterpret_cast<char*>(&r), sizeof(Row))){
+        std::cout << "Row not found\n";
+    }
+    return r;
+}
+void updateEmail(int n, const char* newEmail){
+    Row r{};
+    std::fstream f("users.db", std::ios::in | std::ios::out | std::ios::binary);
+    f.seekg(n*sizeof(Row));
+     if(!f.read(reinterpret_cast<char*>(&r), sizeof(Row))){
+        std::cout << "Row not found\n";
+        return;
+    }
+    std::memset(r.email, 0, sizeof(r.email));
+    strncpy(r.email, newEmail, sizeof(r.email)-1);
+    f.seekp(n*sizeof(Row));
+    f.write(reinterpret_cast<const char*>(&r), sizeof(Row));
+}
+int main(){
+    appendRow(makeRow(1, "ana", "ana@x.com"));
+    appendRow(makeRow(2, "raj", "raj@x.com"));
+    appendRow(makeRow(3, "mia", "mia@x.com"));
+    printAll();
+    Row r = readRow(1);
+    std::cout << "Row 2: " << r.name << "\n";
+    updateEmail(1, "raj@new.com");
+    printAll();
+}
