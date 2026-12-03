@@ -5,7 +5,7 @@
 Pager::Pager(const std::string& path) { //:: ==> scope resolution operator
     file.open(path, std::ios::in | std::ios::out | std::ios::binary); 
     if (!file.is_open()) {
-        std::ofstream create(path, std::ios::binary);
+        std::ofstream create(path, std::ios::binary); 
         create.close();
         file.open(path, std::ios::in | std::ios::out | std::ios::binary);
     }
