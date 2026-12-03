@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <cstring>
 #include <type_traits>
+#include <sstream>
+#include <string>
 
 struct Row{
     uint32_t id;
@@ -56,13 +58,43 @@ void updateEmail(int n, const char* newEmail){
     f.seekp(n*sizeof(Row));
     f.write(reinterpret_cast<const char*>(&r), sizeof(Row));
 }
-int main(){
-    appendRow(makeRow(1, "ana", "ana@x.com"));
-    appendRow(makeRow(2, "raj", "raj@x.com"));
-    appendRow(makeRow(3, "mia", "mia@x.com"));
-    printAll();
-    Row r = readRow(1);
-    std::cout << "Row 2: " << r.name << "\n";
-    updateEmail(1, "raj@new.com");
-    printAll();
+
+int countRows(){
+    std::ifstream in("users.db", std::ios::binary);
+    if(!in.is_open()) return 0;
+    in.seekg(0, std::ios::end);
+    long long size = in.tellg();
+    return size / sizeof(Row);
+}
+    
+
+int main() {
+    std::string line;
+    while (true) {
+        std::cout << "db > ";
+        if (!std::getline(std::cin, line)) break;
+        if (line.empty()) continue;
+        if (line == ".exit") break;
+        if (line == ".count") {
+            std::cout << countRows() << " rows\n";
+            continue;
+        }
+        std::istringstream ss(line);
+        std::string cmd;
+        ss >> cmd;
+        if (cmd == "insert") {
+            uint32_t id;
+            std::string name, email;
+            if (!(ss >> id >> name >> email)) {
+                std::cout << "Syntax error\n";
+                continue;
+            }
+            appendRow(makeRow(id, name.c_str(), email.c_str()));
+            std::cout << "Inserted.\n";
+        } else if (cmd == "select") {
+            printAll();
+        } else {
+            std::cout << "Unrecognized command: " << line << "\n";
+        }
+    }
 }
