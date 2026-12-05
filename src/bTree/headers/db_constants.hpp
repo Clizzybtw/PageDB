@@ -2,3 +2,6 @@
 #include <cstdint> //for uint32_t
 
 constexpr uint32_t PAGE_SIZE = 4096; //constexpr--> determine size at compile time to determine buffer size here
+constexpr char MAGIC[8] = "PRQE001"; // '\0' is the 8th byte
+constexpr size_t META_MAGIC_OFFSET = 0;
+constexpr size_t META_ROW_COUNT_OFFSET = 8;
