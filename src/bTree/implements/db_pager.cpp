@@ -23,6 +23,7 @@ Pager::Pager(const std::string& path) { //:: ==> scope resolution operator
     }
 }
 
+// readMeta and writeMeta only valid for Page 0
 bool Pager::readMeta(MetaHeader &meta){
     char buf[PAGE_SIZE];
 

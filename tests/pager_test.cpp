@@ -48,6 +48,25 @@ int main() {
     check(!pager.readPage(5, buf), "page 5 does not exist");
     check(allBytesAre(buf, 0), "missing page reads as zeros");
 
+    std::remove("meta.db");
+    {
+        Pager mp("meta.db");
+        MetaHeader m{};
+        check (mp.readMeta(m), "new file has valid magic");
+        check (m.rowCount == 0, "new file rowcount is 0");
+        m.rowCount = 5;
+        check(mp.writeMeta(m), "write row count 5");
+    }
+    {
+        Pager mp("meta.db");
+        MetaHeader m{};
+        check(mp.readMeta(m), "reopened file has valid magic");
+        check(m.rowCount == 5, "row count 5 survives reopen");
+        std::fill(buf, buf + PAGE_SIZE, 'A');
+        mp.writePage(0, buf);
+        check(!mp.readMeta(m), "wrong magic is rejected");
+    }
+
     std::cout << (failures == 0 ? "ALL PASSED" : "SOME FAILED") << "\n";
     return failures == 0 ? 0 : 1;
 }
