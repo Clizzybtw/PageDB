@@ -130,8 +130,11 @@ Document problems and their solutions.
 - Wrong magic number is rejected
 - 41 inserts span two data pages; `select` and `.count` return all 41
 
-**Next:** Day 4 — page allocation and free list
+### Day 4 — page allocation and free list
+**Goal:** To support reuse of pages after deletion, without reuse the file only ever grows. With reuse, a new page takes a free one first.
 
+**Design decisions:** 
+- 
 ## Current Limitations
 
 - Fixed-size Row structure

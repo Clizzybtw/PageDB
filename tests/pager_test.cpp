@@ -66,7 +66,24 @@ int main() {
         mp.writePage(0, buf);
         check(!mp.readMeta(m), "wrong magic is rejected");
     }
-
+        std::remove("alloc.db");
+    {
+        Pager ap("alloc.db");
+        check(ap.allocatePage() == 1, "first new page is 1");
+        check(ap.allocatePage() == 2, "second new page is 2");
+        check(ap.allocatePage() == 3, "third new page is 3");
+        check(ap.freePage(2), "free page 2");
+        check(ap.allocatePage() == 2, "freed page 2 is reused");
+        check(ap.pageCount() == 4, "file did not grow");
+        check(ap.freePage(1) && ap.freePage(3), "free pages 1 and 3");
+        check(ap.allocatePage() == 3, "last freed comes back first");
+        check(!ap.freePage(0), "page 0 cannot be freed");
+    }
+    {
+        Pager ap("alloc.db");
+        check(ap.allocatePage() == 1, "free list survives reopen");
+        check(ap.allocatePage() == 4, "empty list grows the file");
+    }
     std::cout << (failures == 0 ? "ALL PASSED" : "SOME FAILED") << "\n";
     return failures == 0 ? 0 : 1;
 }
