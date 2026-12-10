@@ -38,7 +38,6 @@ uint32_t rowOffset(uint32_t n){
 /*
 1.Checks if Page 0 meta data matches
 2.Creates a Buffer and gets row number from metadata rowCount
-3.
 */
 bool appendRow(Pager& pager, const Row& r){
     MetaHeader meta{};

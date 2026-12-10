@@ -27,7 +27,7 @@ Pager::Pager(const std::string& path) { //:: ==> scope resolution operator
 bool Pager::readMeta(MetaHeader &meta){
     char buf[PAGE_SIZE];
 
-    if(!readPage(0, buf)) return false;
+    if(!readPage(0, buf)) return false; //check if page 0 readable completely
 
     std::memcpy(meta.magic, buf + META_MAGIC_OFFSET, sizeof(meta.magic)); 
     meta.rowCount = getU32(buf, META_ROW_COUNT_OFFSET);
